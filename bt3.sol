@@ -1,33 +1,38 @@
-// SPDX-License-Identifier: MIT
-pragma solidity >= 0.7.0;
+// SPDX-License-Identifier: Bhide License
+pragma solidity ^0.8.0;
 
-contract Student_management{
+contract StudentRegistry {
+    struct Student {
+        string name;
+        uint256 age;
+    }
 
-	struct Student{
-		int stud_id;
-		string Name;
-		string Department;
-	}
+    Student[] private students;
 
-	Student[] Students;
+    // Define an event to log the received Ether value
+    event ReceivedEther(address indexed sender, uint256 value);
 
-	function add_stud(int stud_id, string memory Name, string memory Department) public{
-		Student memory stud = Student(stud_id, Name, Department);
-		Students.push(stud);
-	}
+    receive() external payable {
+        // This function can receive Ether, but it doesn't do anything in this example.
+        // Log the received Ether value
+        emit ReceivedEther(msg.sender, msg.value);
+    }
 
-	function getStudent(int stud_id) public view returns(string memory, string memory){
-		for(uint i = 0; i < Students.length; i++){
-			Student memory stud = Students[i];
-			if(stud.stud_id == stud_id){
-				return(stud.Name, stud.Department);
-			}
-		}
-        return("Name Not Found", "Department Not Found");
-	}
+    fallback() external payable {
+        // Fallback function to receive Ether
+        emit ReceivedEther(msg.sender, msg.value);
+    }
 
-	//Fallback Function
-	fallback() external payable{
-		Students.push(Student(7, "XYZ", "Mechanical"));
-	}
+    function addStudent(string memory name, uint256 age) public {
+        students.push(Student(name, age));
+    }
+
+    function getStudent(uint256 index) public view returns (string memory, uint256) {
+        require(index < students.length, "Student not found");
+        return (students[index].name, students[index].age);
+    }
+
+    function getStudentCount() public view returns (uint256) {
+        return students.length;
+    }
 }
